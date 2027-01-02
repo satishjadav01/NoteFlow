@@ -1125,7 +1125,7 @@
       const file = [...(e.dataTransfer?.files || [])].find((f) =>
         f.type.startsWith("image/"),
       );
-      if (!file) return;
+      if (!file) return;   
       e.preventDefault();
       e.stopPropagation();
       await uploadImageFile(file);
