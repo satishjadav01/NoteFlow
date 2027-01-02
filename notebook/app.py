@@ -1,32 +1,17 @@
-import sqlite3
 import uuid
-from contextlib import closing
 from pathlib import Path
 from flask import Flask, jsonify, request, render_template
 
+from db import init_db, run
+from roadmap_routes import roadmap_bp
+
 app = Flask(__name__)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
-DB = Path(__file__).with_name("notes.db")
 UPLOAD_DIR = Path(__file__).with_name("static") / "uploads"
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
-
-def run(sql, args=()):
-    with closing(sqlite3.connect(DB)) as con, con:
-        con.row_factory = sqlite3.Row
-        cur = con.execute(sql, args)
-        return [dict(r) for r in cur.fetchall()], cur.lastrowid
-
-
-run(
-    """CREATE TABLE IF NOT EXISTS notes(
-    id INTEGER PRIMARY KEY, title TEXT, content TEXT, plain TEXT,
-    updated TEXT DEFAULT CURRENT_TIMESTAMP, deleted_at TEXT)"""
-)
-
-cols = [r["name"] for r in run("PRAGMA table_info(notes)")[0]]
-if "deleted_at" not in cols:
-    run("ALTER TABLE notes ADD COLUMN deleted_at TEXT")
+init_db()
+app.register_blueprint(roadmap_bp)
 
 
 @app.get("/")

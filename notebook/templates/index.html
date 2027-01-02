@@ -7,6 +7,7 @@
   <title>NoteFlow</title>
   <link rel="stylesheet" href="/static/quill.snow.css" />
   <link rel="stylesheet" href="/static/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="/static/roadmap.css" />
   <style>
     :root {
       /* Default: Emerald & Gold */
@@ -995,27 +996,51 @@
         </div>
         <span class="note-count" id="note-count">0</span>
       </div>
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input id="search" placeholder="Note shodho..." aria-label="Search notes" />
+      <div class="mode-switch">
+        <button class="mode-btn active" id="mode-notebook" type="button">Notebook</button>
+        <button class="mode-btn" id="mode-roadmap" type="button">Study Roadmap</button>
       </div>
-      <div class="list-heading">
-        <h2 id="list-title">Notes</h2>
-        <button class="add-note" id="new" type="button">＋ New Note</button>
-        <button class="danger-btn" id="empty-trash" type="button" hidden>
-          Empty Trash
-        </button>
+      <div id="nb-sidebar-top">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="search" placeholder="Note shodho..." aria-label="Search notes" />
+        </div>
+        <div class="list-heading">
+          <h2 id="list-title">Notes</h2>
+          <button class="add-note" id="new" type="button">＋ New Note</button>
+          <button class="danger-btn" id="empty-trash" type="button" hidden>
+            Empty Trash
+          </button>
+        </div>
+      </div>
+      <div id="rm-sidebar-top" hidden>
+        <div class="rm-select-box">
+          <label for="rm-active-select">Active Roadmap</label>
+          <select id="rm-active-select"></select>
+        </div>
       </div>
     </div>
     <div id="list"></div>
-    <div class="sidebar-footer">
+    <div class="sidebar-footer" id="nb-sidebar-footer">
       <button class="sidebar-footer-btn" id="toggle-trash" type="button">
         🗑 Trash (<span id="trash-count">0</span>)
       </button>
     </div>
+    <nav class="rm-nav" id="rm-nav" hidden>
+      <button class="rm-nav-btn active" data-view="dashboard" type="button">🏠 Dashboard</button>
+      <button class="rm-nav-btn" data-view="upload" type="button">📄 Upload Syllabus PDF</button>
+      <button class="rm-nav-btn" data-view="create" type="button">🗓 Create Roadmap</button>
+      <button class="rm-nav-btn" data-view="daily" type="button">✅ Daily Study Plan</button>
+      <button class="rm-nav-btn" data-view="calendar" type="button">📅 Calendar View</button>
+      <button class="rm-nav-btn" data-view="topics" type="button">📚 All Topics</button>
+      <button class="rm-nav-btn" data-view="revisions" type="button">🔁 Revision Planner</button>
+      <button class="rm-nav-btn" data-view="tests" type="button">📝 Mock Tests</button>
+      <button class="rm-nav-btn" data-view="analytics" type="button">📊 Progress Analytics</button>
+      <button class="rm-nav-btn" data-view="settings" type="button">⚙️ Roadmap Settings</button>
+    </nav>
   </aside>
 
-  <main>
+  <main id="nb-main">
     <header>
       <button class="icon-btn" id="toggle-sidebar" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
         ☰
@@ -1062,6 +1087,21 @@
       </div>
     </div>
   </main>
+
+  <section id="roadmap-main" hidden>
+    <div class="rm-topbar">
+      <div class="rm-topbar-left">
+        <button class="icon-btn" id="rm-toggle-sidebar" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
+          ☰
+        </button>
+        <h2 class="rm-topbar-title" id="rm-topbar-title">Study Roadmap Dashboard</h2>
+      </div>
+      <div class="rm-topbar-right">
+        <button class="rm-btn rm-btn-sm" id="rm-back-notebook" type="button">📓 Open Notebook</button>
+      </div>
+    </div>
+    <div class="rm-content" id="rm-content"></div>
+  </section>
 
   <script src="/static/highlight.min.js"></script>
   <script src="/static/quill.js"></script>
@@ -1634,7 +1674,40 @@
       await refresh();
     };
     refresh().then((n) => (n.length ? open(n[0].id) : create()));
+
+    function switchAppMode(mode) {
+      const isRm = mode === "roadmap";
+      $("#mode-notebook").classList.toggle("active", !isRm);
+      $("#mode-roadmap").classList.toggle("active", isRm);
+      $("#nb-sidebar-top").hidden = isRm;
+      $("#list").hidden = isRm;
+      $("#nb-sidebar-footer").hidden = isRm;
+      $("#nb-main").hidden = isRm;
+      $("#rm-sidebar-top").hidden = !isRm;
+      $("#rm-nav").hidden = !isRm;
+      $("#roadmap-main").hidden = !isRm;
+      if (isRm && window.StudyRoadmap) {
+        window.StudyRoadmap.open();
+      } else {
+        setTimeout(copyButtons, 100);
+      }
+    }
+
+    $("#mode-notebook").onclick = () => switchAppMode("notebook");
+    $("#mode-roadmap").onclick = () => switchAppMode("roadmap");
+    $("#rm-back-notebook").onclick = () => switchAppMode("notebook");
+
+    window.NoteFlowApp = {
+      async openNoteInEditor(noteId) {
+        switchAppMode("notebook");
+        if (inTrash) {
+          inTrash = false;
+        }
+        await open(noteId);
+      },
+    };
   </script>
+  <script src="/static/roadmap.js"></script>
 </body>
 
 </html>
