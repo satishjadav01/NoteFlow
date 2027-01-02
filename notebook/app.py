@@ -5,6 +5,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request, render_template
 
 app = Flask(__name__)
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 DB = Path(__file__).with_name("notes.db")
 UPLOAD_DIR = Path(__file__).with_name("static") / "uploads"
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
