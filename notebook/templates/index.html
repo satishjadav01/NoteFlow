@@ -1024,10 +1024,10 @@
         <span class="meta-pill" id="word-count">0 words</span>
         <span id="status"></span>
         <div class="qa-group" title="Question & Answer format presets">
-          <button class="qa-btn qa-q" id="btn-question" type="button" title="Question format (25px Bold Black, auto-numbered) - Alt+Q">
+          <button class="qa-btn qa-q" id="btn-question" type="button" title="Question format (25px Bold Black, auto-numbered) - Shift+Q">
             Q
           </button>
-          <button class="qa-btn qa-a" id="btn-answer" type="button" title="Answer format (19px Blue) - Alt+A">
+          <button class="qa-btn qa-a" id="btn-answer" type="button" title="Answer format (19px Blue) - Shift+A">
             A
           </button>
         </div>
@@ -1586,8 +1586,17 @@
     $("#btn-question").onclick = () => applyQAFormat("q");
     $("#btn-answer").onclick = () => applyQAFormat("a");
     addEventListener("keydown", (e) => {
-      if (e.altKey && !e.ctrlKey && !e.metaKey) {
-        const key = e.key.toLowerCase();
+      if (e.target === $("#title") || e.target === $("#search")) return;
+      const key = e.key.toLowerCase();
+      if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (key === "q") {
+          e.preventDefault();
+          applyQAFormat("q");
+        } else if (key === "a") {
+          e.preventDefault();
+          applyQAFormat("a");
+        }
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey) {
         if (key === "q") {
           e.preventDefault();
           applyQAFormat("q");
